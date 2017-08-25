@@ -1,0 +1,64 @@
+# 1. Jailhouse上で実行するToppers JSPの生成
+## 1.1 ソースの取得
+https://github.com/MasakiMiyagawa/toppers-jsp/tree/feature/jailhouse
+
+## 1.2 cfgのビルド
+$cd toppers-jsp/cfg
+$make depend
+$make
+
+## 1.3 jsp.binの生成
+$cd toppers-jsp
+$mkdir OBJ
+$cd OBJ
+$perl ../configure -C ia32 -S jailhouse
+$make depend
+$make
+※デフォルトのMakefileではgccにプレフィクスi386-pizzafactory-elf-が付加されるので
+適切なプレフィクスに修正(TARGET_PREFIX)
+$objcopy -O binary jsp jsp.bin
+
+## 1.4 build確認済み環境
+Debian 6
+perl v5.10.1
+gcc 4.4.5 (Debian 4.4.5-8)
+
+# 2. Jailhouse (QEMU+KVM)
+
+## 2.1 ソースの取得
+https://github.com/MasakiMiyagawa/jailhouse/tree/feature/jsp-support
+
+## 2.2 QEMU+KVM Guest Linux起動
+$./qemu-system-x86_64 -machine q35,kernel_irqchip=split -m 1G -enable-kvm \
+        -vnc 133.113.27.94:0 -k ja \
+        -smp 4 -device intel-iommu,intremap=on,x-buggy-eim=on \
+        -cpu kvm64,-kvm_pv_eoi,-kvm_steal_time,-kvm_asyncpf,-kvmclock,+vmx \
+        -drive file=$1,format=qcow2,id=disk,if=none \
+        -device ide-hd,drive=disk -serial stdio -serial vc \
+        -netdev user,id=net0 -device e1000e,addr=2.0,netdev=net0 \
+        -device intel-hda,addr=1b.0 -device hda-duplex
+
+## 2.3 QEMU+KVM Guest Linux上でJailhouseのビルド
+$cd jailhouse
+$make 
+$sudo make install
+
+## 2.2 QEMU+KVM Guest Linux grub.cfg編集とリブート
+$ cat /proc/cmdline
+BOOT_IMAGE=/boot/vmlinuz-4.10.10 root=UUID=e03072bc-258e-4f4d-ab71-95166596648f ro memmap=70M$0x3b000000 quiet
+
+## 2.3 Jailhouse起動
+$ sudo insmod driver/jailhouse.ko
+$ sudo jailhouse inable configs/qemu-vm.cell
+$ sudo jailhouse cell create configs/jsp-demo.cell
+
+## 2.4 JSPの起動
+$ sudo jailhosue cell load 1 jsp.bin -a 0x0
+$ sudo jailhouse cell load 1 inmates/demos/x86/apic-demo.bin -a 0xf0000
+$ sudo jailhouse cell start 1
+
+## 2.5 jailhouse build確認済み環境
+Debian 8 (kernelは4.10.10にリコンパイル)
+gcc v4..2 (Debian 4.9.2-10)
+
+
