@@ -3,7 +3,7 @@
 https://github.com/MasakiMiyagawa/toppers-jsp/tree/feature/jailhouse
 
 ## 1.2 cfgのビルド
-$cd toppers-jsp/cfg
+``$cd toppers-jsp/cfg
 $make depend
 $make
 
