@@ -1,3 +1,10 @@
+# 0. TOOD
+## JSP
+- コードのクリーンアップ warning除去
+- シリアルドライバ修正 (現状JailhouseにHypercallするのでとりあえず動く)
+## Jailhouse
+- JSP用ローダの作成(今はapic-demo.binが32bitプロテクトモードになった後強制的に0x100000にjmpする)
+
 # 1. Jailhouse上で実行するToppers JSPの生成
 ## 1.1 ソースの取得
 https://github.com/MasakiMiyagawa/toppers-jsp/tree/feature/jailhouse
