@@ -7,7 +7,49 @@
 
 # 1. Jailhouse上で実行するToppers JSPの生成
 ## 1.1 ソースの取得
-https://github.com/MasakiMiyagawa/toppers-jsp/tree/feature/jailhouse
+[ソース]( https://github.com/MasakiMiyagawa/toppers-jsp/tree/feature/jailhouse)
+## 1.2 cfg/base/parser.cppにパッチを適用 (ubuntu-14.0.4ltsの時)
+[メーリングリスト参照]( https://www.toppers.jp/TOPPERS-USERS/2012-June/003802.html)
+
+パッチは以下。
+`
+diff --git a/cfg/base/parser.cpp b/cfg/base/parser.cpp
+index 8dcfeea..0a629ce 100644
+--- a/cfg/base/parser.cpp
++++ b/cfg/base/parser.cpp
+@@ -637,8 +637,28 @@ enum Token::tagTokenType Parser::getToken(Token & token, bool allow_space)
+             }
+         }
+ 
+-        ch = getChar();
+-
++	do {
++        	ch = getChar();
++		if (ch == -1) 
++		{
++			if (!fileStack.empty()) 
++			{
++				if (current->stream != &cin)
++					delete current->stream;
++				delete current;
++				current = *fileStack.begin();
++				fileStack.pop_front();
++			} 
++			else 
++			{
++				token.assign("<End of stream>");
++				return (token.type = Token::EOS);
++			}
++		}
++		else
++			break;
++	} while(1);
++	
+             //First(whitespaces) is [ \n\t\r/#]
+         if( (ch == ' ') || (ch == '\t') || (ch == '\n') || (ch == '\r') || (ch == '/') || (isHeadofLine && ch == '#'))
+         {
+`
+
 
 ## 1.2 cfgのビルド
 $cd toppers-jsp/cfg
