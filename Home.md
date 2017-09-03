@@ -8,21 +8,21 @@
 ## 1.1 ソースの取得
 [ソース]( https://github.com/MasakiMiyagawa/toppers-jsp/tree/feature/jailhouse)
 ## 1.2 cfg/base/parser.cppにパッチを適用 (ubuntu-14.0.4ltsの時)
-[メーリングリスト参照]( https://www.toppers.jp/TOPPERS-USERS/2012-June/003802.html)
+[メーリングリスト参照]( https://www.toppers.jp/TOPPERS-USERS/2012-June/003802.html)  
 [parser.cppのパッチ](https://gist.github.com/MasakiMiyagawa/1246dab469b24fadf2bfd21d4842d8a9)
 ## 1.3 cfgのビルド
 `$cd toppers-jsp/cfg`  
 `$make depend`  
 `$make`  
 ## 1.4 utils以下のスクリプトを修正 (ubuntu-14.0.4ltsの時)
-[メーリングリスト参照](https://www.toppers.jp/TOPPERS-USERS/2011-October/003390.html)
-[パッチ](https://gist.github.com/MasakiMiyagawa/9ddf48979b83cc35af7b2fb2532c029b)
+[メーリングリスト参照](https://www.toppers.jp/TOPPERS-USERS/2011-October/003390.html)　　
+[utilsのパッチ](https://gist.github.com/MasakiMiyagawa/9ddf48979b83cc35af7b2fb2532c029b)
 
 ## 1.5 jsp.binの生成
 `$cd toppers-jsp`  
 `$mkdir OBJ`  
 `$cd OBJ`  
-`$perl ../configure -C ia32 -S jailhouse`
+`$perl ../configure -C ia32 -S jailhouse`  
 _※デフォルトのMakefileではgccにプレフィクスi386-pizzafactory-elf-が付加されるので適切なプレフィクスに修正(TARGET_PREFIX)_  
 _ubuntu-14.0.4ltsの場合、生成されたMakefileのCFLAGSに-fno-stack-protectorを追加_  
 `$make depend`  
