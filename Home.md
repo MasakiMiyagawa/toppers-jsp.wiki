@@ -15,7 +15,7 @@
 `$make depend`  
 `$make`  
 ## 1.4 utils以下のスクリプトを修正 (ubuntu-14.0.4ltsの時)
-[メーリングリスト参照](https://www.toppers.jp/TOPPERS-USERS/2011-October/003390.html)　　
+[メーリングリスト参照](https://www.toppers.jp/TOPPERS-USERS/2011-October/003390.html)  
 [utilsのパッチ](https://gist.github.com/MasakiMiyagawa/9ddf48979b83cc35af7b2fb2532c029b)
 
 ## 1.5 jsp.binの生成
@@ -41,39 +41,30 @@ _ubuntu-14.0.4ltsの場合、生成されたMakefileのCFLAGSに-fno-stack-prote
 # 2. Jailhouse (QEMU+KVM)
 
 ## 2.1 ソースの取得
-https://github.com/MasakiMiyagawa/jailhouse/tree/feature/jsp-support
+[ソース](https://github.com/MasakiMiyagawa/jailhouse/tree/feature/jsp-support)
 
 ## 2.2 QEMU+KVM Guest Linux起動
-$./qemu-system-x86_64 -machine q35,kernel_irqchip=split -m 1G -enable-kvm \
-        -vnc 133.113.27.94:0 -k ja \
-        -smp 4 -device intel-iommu,intremap=on,x-buggy-eim=on \
-        -cpu kvm64,-kvm_pv_eoi,-kvm_steal_time,-kvm_asyncpf,-kvmclock,+vmx \
-        -drive file=$1,format=qcow2,id=disk,if=none \
-        -device ide-hd,drive=disk -serial stdio -serial vc \
-        -netdev user,id=net0 -device e1000e,addr=2.0,netdev=net0 \
-        -device intel-hda,addr=1b.0 -device hda-duplex
-
+`$./qemu-system-x86_64 -machine q35,kernel_irqchip=split -m 1G -enable-kvm -vnc 133.113.27.94:0 -k ja -smp 4 -device intel-iommu,intremap=on,x-buggy-eim=on -cpu kvm64,-kvm_pv_eoi,-kvm_steal_time,-kvm_asyncpf,-kvmclock,+vmx -drive file=$1,format=qcow2,id=disk,if=none -device ide-hd,drive=disk -serial stdio -serial vc -netdev user,id=net0 -device e1000e,addr=2.0,netdev=net0 -device intel-hda,addr=1b.0 -device hda-duplex`
 ## 2.3 QEMU+KVM Guest Linux上でJailhouseのビルド
-$cd jailhouse
-$make 
-$sudo make install
-
+`$cd jailhouse`  
+`$make`   
+`$sudo make install`  
 ## 2.2 QEMU+KVM Guest Linux grub.cfg編集とリブート
-$ cat /proc/cmdline
-BOOT_IMAGE=/boot/vmlinuz-4.10.10 root=UUID=e03072bc-258e-4f4d-ab71-95166596648f ro memmap=70M$0x3b000000 quiet
+    $ cat /proc/cmdline
+    BOOT_IMAGE=/boot/vmlinuz-4.10.10 root=UUID=e03072bc-258e-4f4d-ab71-95166596648f ro memmap=70M$0x3b000000 quiet
 
 ## 2.3 Jailhouse起動
-$ sudo insmod driver/jailhouse.ko
-$ sudo jailhouse inable configs/qemu-vm.cell
-$ sudo jailhouse cell create configs/jsp-demo.cell
+`$ sudo insmod driver/jailhouse.ko`  
+`$ sudo jailhouse inable configs/qemu-vm.cell`  
+`$ sudo jailhouse cell create configs/jsp-demo.cell`  
 
 ## 2.4 JSPの起動
-$ sudo jailhosue cell load 1 jsp.bin -a 0x0
-$ sudo jailhouse cell load 1 inmates/demos/x86/apic-demo.bin -a 0xf0000
-$ sudo jailhouse cell start 1
+`$ sudo jailhosue cell load 1 jsp.bin -a 0x0`  
+`$ sudo jailhouse cell load 1 inmates/demos/x86/apic-demo.bin -a 0xf0000`  
+`$ sudo jailhouse cell start 1`  
 
 ## 2.5 jailhouse build確認済み環境
-Debian 8 (kernelは4.10.10にリコンパイル)
-gcc v4..2 (Debian 4.9.2-10)
+### Debian 8 (kernelは4.10.10にリコンパイル)
+- gcc v4.9.2 (Debian 4.9.2-10)
 
 
