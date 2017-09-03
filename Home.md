@@ -10,51 +10,17 @@
 [ソース]( https://github.com/MasakiMiyagawa/toppers-jsp/tree/feature/jailhouse)
 ## 1.2 cfg/base/parser.cppにパッチを適用 (ubuntu-14.0.4ltsの時)
 [メーリングリスト参照]( https://www.toppers.jp/TOPPERS-USERS/2012-June/003802.html)
-
 パッチは以下。
-`
-diff --git a/cfg/base/parser.cpp b/cfg/base/parser.cpp
-index 8dcfeea..0a629ce 100644
---- a/cfg/base/parser.cpp
-+++ b/cfg/base/parser.cpp
-@@ -637,8 +637,28 @@ enum Token::tagTokenType Parser::getToken(Token & token, bool allow_space)
-             }
-         }
- 
--        ch = getChar();
--
-+	do {
-+        	ch = getChar();
-+		if (ch == -1) 
-+		{
-+			if (!fileStack.empty()) 
-+			{
-+				if (current->stream != &cin)
-+					delete current->stream;
-+				delete current;
-+				current = *fileStack.begin();
-+				fileStack.pop_front();
-+			} 
-+			else 
-+			{
-+				token.assign("<End of stream>");
-+				return (token.type = Token::EOS);
-+			}
-+		}
-+		else
-+			break;
-+	} while(1);
-+	
-             //First(whitespaces) is [ \n\t\r/#]
-         if( (ch == ' ') || (ch == '\t') || (ch == '\n') || (ch == '\r') || (ch == '/') || (isHeadofLine && ch == '#'))
-         {
-`
+[parser.cppのパッチ](https://gist.github.com/MasakiMiyagawa/1246dab469b24fadf2bfd21d4842d8a9)
 
+## 1.3 cfgのビルド
+`$cd toppers-jsp/cfg`
+`$make depend`
+`$make`
 
-## 1.2 cfgのビルド
-$cd toppers-jsp/cfg
-$make depend
-$make
+## 1.4 utils以下のスクリプトを修正 (ubuntu-14.0.4ltsの時)
+[メーリングリスト参照](https://www.toppers.jp/TOPPERS-USERS/2011-October/003390.html)
+パッチは以下
 
 ## 1.3 jsp.binの生成
 $cd toppers-jsp
