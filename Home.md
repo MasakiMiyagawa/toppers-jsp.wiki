@@ -4,39 +4,39 @@
 - シリアルドライバ修正 (現状JailhouseにHypercallするのでとりあえず動く)
 ## Jailhouse
 - JSP用ローダの作成(今はapic-demo.binが32bitプロテクトモードになった後強制的に0x100000にjmpする)
-
 # 1. Jailhouse上で実行するToppers JSPの生成
 ## 1.1 ソースの取得
 [ソース]( https://github.com/MasakiMiyagawa/toppers-jsp/tree/feature/jailhouse)
 ## 1.2 cfg/base/parser.cppにパッチを適用 (ubuntu-14.0.4ltsの時)
 [メーリングリスト参照]( https://www.toppers.jp/TOPPERS-USERS/2012-June/003802.html)
-パッチは以下。
 [parser.cppのパッチ](https://gist.github.com/MasakiMiyagawa/1246dab469b24fadf2bfd21d4842d8a9)
-
 ## 1.3 cfgのビルド
-`$cd toppers-jsp/cfg`
-`$make depend`
-`$make`
-
+`$cd toppers-jsp/cfg`  
+`$make depend`  
+`$make`  
 ## 1.4 utils以下のスクリプトを修正 (ubuntu-14.0.4ltsの時)
 [メーリングリスト参照](https://www.toppers.jp/TOPPERS-USERS/2011-October/003390.html)
-パッチは以下
+[パッチ](https://gist.github.com/MasakiMiyagawa/9ddf48979b83cc35af7b2fb2532c029b)
 
-## 1.3 jsp.binの生成
-$cd toppers-jsp
-$mkdir OBJ
-$cd OBJ
-$perl ../configure -C ia32 -S jailhouse
-$make depend
-$make
-※デフォルトのMakefileではgccにプレフィクスi386-pizzafactory-elf-が付加されるので
-適切なプレフィクスに修正(TARGET_PREFIX)
-$objcopy -O binary jsp jsp.bin
+## 1.5 jsp.binの生成
+`$cd toppers-jsp`  
+`$mkdir OBJ`  
+`$cd OBJ`  
+`$perl ../configure -C ia32 -S jailhouse`
+_※デフォルトのMakefileではgccにプレフィクスi386-pizzafactory-elf-が付加されるので適切なプレフィクスに修正(TARGET_PREFIX)_  
+_ubuntu-14.0.4ltsの場合、生成されたMakefileのCFLAGSに-fno-stack-protectorを追加_  
+`$make depend`  
+`$make`  
+`$objcopy -O binary jsp jsp.bin`  
 
-## 1.4 build確認済み環境
-Debian 6
-perl v5.10.1
-gcc 4.4.5 (Debian 4.4.5-8)
+## 1.4 build確認済み環境(いずれもi386)
+### Debian 6
+- perl v5.10.1
+- gcc 4.4.5 (Debian 4.4.5-8)
+
+### Ubuntu 14.0.4 LTS
+- perl v5.18.2
+- gcc 4.8.2
 
 # 2. Jailhouse (QEMU+KVM)
 
